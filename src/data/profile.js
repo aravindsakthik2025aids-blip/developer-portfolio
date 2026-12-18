@@ -1,18 +1,18 @@
 /**
  * Developer Profile & Portfolio Configuration
- * Grounded strictly in verified resume, certificates, and GitHub profiles.
+ * Grounded strictly in verified details, certificates, and GitHub profiles.
  */
 export const developerProfile = {
-  displayName: 'Aravind Sakthi K',
-  brandMark: 'ARAVIND.DEV',
-  role: 'Computer Science Engineering Student | Aspiring Software Developer',
+  displayName: 'Aravind Sakthi .K',
+  brandMark: 'ARAVIND.',
+  role: 'AI & Data Science Student | Aspiring Software Developer',
   shortIntro:
-    'Second-year B.E. Computer Science and Engineering student at Rajalakshmi Engineering College building practical full-stack web applications, financial education platforms, and deterministic AI security tooling.',
-  availabilityBadge: 'B.E. CSE (2nd Year) · Open to Internships',
+    'Second-year Artificial Intelligence & Data Science (AI&DS) student at Rajalakshmi Engineering College building practical full-stack web applications, financial education platforms, and deterministic AI security tooling.',
+  availabilityBadge: 'B.Tech. AI&DS (2nd Year) · Open to Internships',
   location: 'Chennai, Tamil Nadu, India',
   profilePhoto: {
     src: '/images/profile.jpg',
-    alt: 'Aravind Sakthi K wearing a blue collared shirt outdoors',
+    alt: 'Aravind Sakthi .K wearing a blue collared shirt outdoors',
   },
   resumePath: '/resume.pdf',
   links: {
@@ -23,13 +23,13 @@ export const developerProfile = {
   about: {
     headline: 'Building practical software across full-stack web systems and AI security.',
     paragraphs: [
-      'I am a second-year Computer Science and Engineering student at Rajalakshmi Engineering College in Chennai with a strong focus on software development, full-stack application architecture, and relational database design.',
+      'I am a second-year Artificial Intelligence & Data Science (AI&DS) student at Rajalakshmi Engineering College in Chennai with a strong focus on software development, full-stack application architecture, and relational database design.',
       'Across hands-on projects like CampusConnect, Fincate, and Latch AI Security Gateway, I work with Java, Spring Boot, Python, FastAPI, TypeScript, React, and MySQL/PostgreSQL to turn real problem statements into structured, testable software.',
     ],
     facts: [
       {
         label: 'Education',
-        value: 'B.E. Computer Science and Engineering (Second Year) — Rajalakshmi Engineering College',
+        value: 'B.Tech. Artificial Intelligence & Data Science (AI&DS) — Second Year, Rajalakshmi Engineering College',
       },
       {
         label: 'Technical Interests',

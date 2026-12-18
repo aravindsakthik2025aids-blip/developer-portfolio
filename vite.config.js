@@ -8,7 +8,8 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
-          motion: ['framer-motion', 'gsap'],
+          motion: ['framer-motion', 'gsap', 'lenis'],
+          three: ['three', '@react-three/fiber'],
           icons: ['lucide-react'],
         },
       },

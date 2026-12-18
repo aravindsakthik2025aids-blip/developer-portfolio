@@ -1,110 +1,102 @@
 /**
- * Technical Skills Data
- * Verified against resume and active GitHub repository manifests.
+ * Technical Arsenal Data
+ * Organized into the exact §8 specification groups plus verified GitHub stack items.
+ * Zero invented proficiency percentages.
  */
 export const skillCategories = [
   {
     id: 'programming',
-    title: 'Programming',
+    code: '01',
+    title: 'PROGRAMMING',
     icon: 'Terminal',
-    summary: 'Core languages used for backend services, problem-solving, and systems fundamentals.',
+    summary: 'Core languages for object-oriented architecture, backend services, and algorithmic thinking.',
     items: [
       {
         name: 'Java',
-        description: 'Object-oriented design, data structures, and Spring Boot backend development (Java 17).',
-        verified: true,
+        tag: 'OOP & Backend',
+        description: 'Java 17 & Spring Boot REST services powering CampusConnect.',
       },
       {
         name: 'Python',
-        description: 'FastAPI services, security policy engines, validation schemas, and automation.',
-        verified: true,
+        tag: 'APIs & Security',
+        description: 'FastAPI backends, deterministic policy engines, and validation in Fincate & LATCH.',
       },
       {
         name: 'C',
-        description: 'Structured programming fundamentals, pointers, and memory-aware logic.',
-        verified: true,
+        tag: 'Core Systems',
+        description: 'Structured programming fundamentals, memory awareness, and problem-solving.',
       },
     ],
   },
   {
     id: 'frontend',
-    title: 'Frontend',
+    code: '02',
+    title: 'FRONTEND',
     icon: 'Layout',
-    summary: 'Building responsive, accessible interfaces across vanilla web and modern React stacks.',
+    summary: 'Responsive, high-contrast interfaces spanning semantic web fundamentals to React apps.',
     items: [
       {
-        name: 'HTML5 & CSS3',
-        description: 'Semantic layouts, responsive grids, Bootstrap styling, and custom UI themes.',
-        verified: true,
+        name: 'HTML',
+        tag: 'Semantic Markup',
+        description: 'Accessible page structure and multi-view forms across web applications.',
       },
       {
-        name: 'JavaScript & TypeScript',
-        description: 'Client-side state, REST API integration, and strongly typed React interfaces.',
-        verified: true,
+        name: 'CSS',
+        tag: 'Tailwind & Bootstrap',
+        description: 'Responsive grid layouts, custom animations, and modern utility styling.',
       },
       {
-        name: 'React & Tailwind CSS',
-        description: 'Component-driven single-page applications built with Vite and modern CSS.',
-        verified: true,
-      },
-    ],
-  },
-  {
-    id: 'backend',
-    title: 'Backend',
-    icon: 'Server',
-    summary: 'Server-side REST APIs, authentication flows, and policy-enforced execution layers.',
-    items: [
-      {
-        name: 'Spring Boot',
-        description: 'REST controllers, Spring Data JPA persistence, validation, and password hashing in CampusConnect.',
-        verified: true,
-      },
-      {
-        name: 'FastAPI',
-        description: 'Async Python APIs, Pydantic contracts, JWT/Argon2 auth, and security gateway endpoints.',
-        verified: true,
+        name: 'JavaScript',
+        tag: 'React & TypeScript',
+        description: 'Interactive client state, REST integration, and Vite-bundled React UIs.',
       },
     ],
   },
   {
     id: 'database',
-    title: 'Database',
+    code: '03',
+    title: 'DATABASE & BACKEND',
     icon: 'Database',
-    summary: 'Relational schema design, querying, and persistence across local and cloud setups.',
+    summary: 'Relational schema design and server-side API layers across local and cloud setups.',
     items: [
       {
         name: 'MySQL',
-        description: 'Relational table modeling, foreign-key constraints, and JPA/SQL persistence.',
-        verified: true,
+        tag: 'Relational DB',
+        description: 'Structured schemas, entity relationships, and Spring Data JPA persistence.',
+      },
+      {
+        name: 'Spring Boot & FastAPI',
+        tag: 'REST Frameworks',
+        description: 'Verified backend APIs across CampusConnect, Fincate, and LATCH.',
       },
       {
         name: 'PostgreSQL & SQLite',
-        description: 'Neon/Supabase PostgreSQL migrations and immutable SQLite audit logging.',
-        verified: true,
+        tag: 'Cloud & Audit',
+        description: 'Neon/Supabase PostgreSQL migrations and immutable SQLite audit trails.',
       },
     ],
   },
   {
     id: 'tools',
-    title: 'Tools',
+    code: '04',
+    title: 'TOOLS',
     icon: 'Wrench',
-    summary: 'Version control, containerization, and daily developer workflow tooling.',
+    summary: 'Version control, collaborative workflows, containerization, and daily IDE tooling.',
     items: [
       {
-        name: 'Git & GitHub',
-        description: 'Branching, pull requests, repository management, and collaborative workflows.',
-        verified: true,
+        name: 'Git',
+        tag: 'Version Control',
+        description: 'Branching, clean commit workflows, and multi-repository management.',
+      },
+      {
+        name: 'GitHub',
+        tag: 'Collaboration',
+        description: 'Source hosting, pull requests, issue tracking, and project documentation.',
       },
       {
         name: 'VS Code',
-        description: 'Primary code editor with integrated debugging, linting, and Live Server testing.',
-        verified: true,
-      },
-      {
-        name: 'Docker & Vite',
-        description: 'Containerized Spring Boot deployments (Render/Neon) and fast frontend builds.',
-        verified: true,
+        tag: 'IDE & Tooling',
+        description: 'Primary development environment alongside Docker and Vite build pipelines.',
       },
     ],
   },

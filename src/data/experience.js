@@ -7,7 +7,7 @@ export const timelineEntries = [
     id: 'edu-1',
     type: 'Education',
     period: 'Ongoing · Second Year',
-    title: 'B.E. Computer Science and Engineering',
+    title: 'B.Tech. Artificial Intelligence & Data Science (AI&DS)',
     organization: 'Rajalakshmi Engineering College, Chennai',
     description:
       'Pursuing undergraduate studies focused on software development, data structures, full-stack web engineering, and relational database management.',

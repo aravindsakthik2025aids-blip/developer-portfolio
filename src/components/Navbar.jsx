@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Github, Linkedin, Menu, X } from 'lucide-react';
 import { developerProfile } from '../data/profile';
+import { scrollToTarget } from '../hooks/useSmoothScroll';
+import MagneticButton from './MagneticButton';
 
 const NAV_ITEMS = [
   { id: 'hero', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -18,9 +19,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -38,10 +37,7 @@ export default function Navbar() {
           }
         });
       },
-      {
-        rootMargin: '-35% 0px -50% 0px',
-        threshold: 0.01,
-      },
+      { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 },
     );
 
     sections.forEach((sec) => observer.observe(sec));
@@ -50,9 +46,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && mobileOpen) {
-        setMobileOpen(false);
-      }
+      if (e.key === 'Escape' && mobileOpen) setMobileOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -61,69 +55,95 @@ export default function Navbar() {
   const handleNavClick = (e, id) => {
     e.preventDefault();
     setMobileOpen(false);
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    scrollToTarget(id);
   };
+
+  const { links } = developerProfile;
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6">
       <nav
         aria-label="Primary navigation"
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-4 py-3 transition-all duration-300 sm:px-6 ${
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-4 py-2.5 transition-all duration-300 sm:px-6 ${
           scrolled
-            ? 'border-white/15 bg-void/85 shadow-card backdrop-blur-xl'
-            : 'border-white/10 bg-surface/65 backdrop-blur-md'
+            ? 'border-border-neon bg-void/80 shadow-card backdrop-blur-xl'
+            : 'border-white/10 bg-surface/55 backdrop-blur-md'
         }`}
       >
+        {/* Left: Personal Logo */}
         <a
           href="#hero"
           onClick={(e) => handleNavClick(e, 'hero')}
-          className="font-mono text-xs font-semibold tracking-wider text-ink transition-colors hover:text-accent sm:text-sm"
+          className="font-display text-lg font-bold tracking-tight text-ink transition-colors hover:text-accent sm:text-xl"
         >
-          <span className="text-accent">&lt;</span>
-          {developerProfile.brandMark}
-          <span className="text-accent">/&gt;</span>
+          ARAVIND<span className="text-accent">.</span>
         </a>
 
-        {/* Desktop links */}
+        {/* Center: Primary Links */}
         <ul className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <li key={item.id}>
-                <a
+                <MagneticButton
+                  as="a"
                   href={`#${item.id}`}
                   onClick={(e) => handleNavClick(e, item.id)}
                   aria-current={isActive ? 'page' : undefined}
+                  strength={0.18}
                   className={`relative rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
                     isActive
                       ? 'text-accent'
                       : 'text-ink-muted hover:bg-white/5 hover:text-ink'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-accent"
+                      className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-accent shadow-[0_0_8px_#8CFF00]"
                     />
                   )}
-                </a>
+                </MagneticButton>
               </li>
             );
           })}
         </ul>
 
-        <div className="hidden md:block">
-          <a
-            href="#contact"
-            onClick={(e) => handleNavClick(e, 'contact')}
-            className="inline-flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 py-2 font-mono text-xs font-semibold text-accent transition-all hover:border-accent hover:bg-accent hover:text-void"
+        {/* Right: Social icons + Availability indicator */}
+        <div className="hidden items-center gap-2.5 md:flex">
+          <MagneticButton
+            as="a"
+            href={links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Aravind Sakthi on GitHub"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-void/70 text-ink-muted transition-colors hover:border-accent/50 hover:text-accent"
           >
-            Get in Touch
-          </a>
+            <Github className="h-4 w-4" aria-hidden="true" />
+          </MagneticButton>
+
+          <MagneticButton
+            as="a"
+            href={links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Aravind Sakthi on LinkedIn"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-void/70 text-ink-muted transition-colors hover:border-accent/50 hover:text-accent"
+          >
+            <Linkedin className="h-4 w-4" aria-hidden="true" />
+          </MagneticButton>
+
+          <div
+            className="ml-1 inline-flex items-center gap-2 rounded-xl border border-border-neon bg-accent/10 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent"
+            title="Open to Software Engineering Internships"
+          >
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-bright opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+            </span>
+            <span>Available</span>
+          </div>
         </div>
 
         {/* Mobile menu button */}
@@ -133,7 +153,7 @@ export default function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-surface text-ink transition-colors hover:border-accent/40 hover:text-accent md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-neon bg-surface text-ink transition-colors hover:text-accent md:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -148,7 +168,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22 }}
-            className="mx-auto mt-2 max-w-6xl rounded-2xl border border-white/15 bg-surface/95 p-4 shadow-card backdrop-blur-xl md:hidden"
+            className="mx-auto mt-2 max-w-6xl rounded-2xl border border-border-neon bg-surface/95 p-4 shadow-card backdrop-blur-xl md:hidden"
           >
             <ul className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => {
@@ -173,6 +193,32 @@ export default function Navbar() {
                 );
               })}
             </ul>
+
+            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+              <div className="flex items-center gap-2">
+                <a
+                  href={links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-void text-ink-muted hover:text-accent"
+                >
+                  <Github className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-void text-ink-muted hover:text-accent"
+                >
+                  <Linkedin className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                ● Available
+              </span>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

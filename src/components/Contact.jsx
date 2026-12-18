@@ -3,12 +3,13 @@ import emailjs from '@emailjs/browser';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
+  ArrowUpRight,
   CheckCircle2,
   Download,
   Github,
   Linkedin,
   Mail,
-  Send,
+  Radio,
 } from 'lucide-react';
 import { fadeUpVariant } from '../animations/transitions';
 import { developerProfile } from '../data/profile';
@@ -29,6 +30,7 @@ export default function Contact() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    subject: '',
     message: '',
   });
   const [errors, setErrors] = useState({});
@@ -43,6 +45,9 @@ export default function Contact() {
     }
     if (!formData.email.trim() || !EMAIL_REGEX.test(formData.email.trim())) {
       nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!formData.subject.trim() || formData.subject.trim().length < 3) {
+      nextErrors.subject = 'Please enter a brief subject (at least 3 characters).';
     }
     if (!formData.message.trim() || formData.message.trim().length < 10) {
       nextErrors.message = 'Please enter a message of at least 10 characters.';
@@ -77,6 +82,7 @@ export default function Contact() {
           {
             from_name: formData.name.trim(),
             from_email: formData.email.trim(),
+            subject: formData.subject.trim(),
             message: formData.message.trim(),
           },
           { publicKey: EMAILJS_PUBLIC_KEY },
@@ -84,15 +90,15 @@ export default function Contact() {
 
         setSubmitStatus({
           ok: true,
-          message: 'Your message has been delivered. Thank you for reaching out!',
+          message: 'Transmission delivered. Thank you for connecting!',
         });
-        setFormData({ name: '', email: '', message: '' });
+        setFormData({ name: '', email: '', subject: '', message: '' });
       } catch (error) {
         console.error('Contact form delivery error (EmailJS):', error);
         setSubmitStatus({
           ok: false,
           message:
-            'Delivery failed due to a mail service error. Please verify your EmailJS configuration or reach out directly via email.',
+            'Delivery failed via EmailJS. Please verify your service keys or reach out directly via email.',
         });
       } finally {
         setSubmitting(false);
@@ -100,12 +106,11 @@ export default function Contact() {
       return;
     }
 
-    // Direct AJAX delivery via FormSubmit when EmailJS keys are not set in .env
     const recipientEmail = developerProfile.links.email;
     if (!recipientEmail) {
       setSubmitStatus({
         ok: false,
-        message: 'Message not sent: no recipient email address is configured.',
+        message: 'Transmission aborted: no recipient email address is configured.',
       });
       return;
     }
@@ -114,20 +119,24 @@ export default function Contact() {
     setSubmitStatus(null);
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+      const response = await fetch(
+        `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            subject: formData.subject.trim(),
+            message: formData.message.trim(),
+            _subject: `${formData.subject.trim()} — from ${formData.name.trim()}`,
+            _template: 'table',
+          }),
         },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          message: formData.message.trim(),
-          _subject: `Portfolio inquiry from ${formData.name.trim()}`,
-          _template: 'table',
-        }),
-      });
+      );
 
       const data = await response.json().catch(() => ({}));
       const isSuccess = response.ok && (data.success === true || data.success === 'true');
@@ -135,17 +144,17 @@ export default function Contact() {
       if (isSuccess) {
         setSubmitStatus({
           ok: true,
-          message: 'Your message has been delivered to Aravind’s inbox. Thank you for reaching out!',
+          message: `Transmission delivered to ${recipientEmail}. Thank you for connecting!`,
         });
-        setFormData({ name: '', email: '', message: '' });
+        setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
         const rawMsg = typeof data.message === 'string' ? data.message : '';
         const needsActivation = rawMsg.toLowerCase().includes('activat');
         setSubmitStatus({
           ok: false,
           message: needsActivation
-            ? `One-time setup required: FormSubmit sent an "Activate Form" email to ${recipientEmail}. Open ${recipientEmail}, click Activate, and then re-submit. (Server response: "${rawMsg}")`
-            : rawMsg || 'Delivery could not be confirmed by the mail endpoint. Please use the direct email link instead.',
+            ? `One-time setup required: FormSubmit sent an "Activate Form" link to ${recipientEmail}. Open that inbox, click Activate, and re-submit. (Server: "${rawMsg}")`
+            : rawMsg || 'Delivery could not be confirmed by the mail endpoint. Use the direct email link below.',
         });
       }
     } catch (error) {
@@ -153,7 +162,7 @@ export default function Contact() {
       setSubmitStatus({
         ok: false,
         message:
-          'Network error while contacting the mail endpoint. Please try again or email directly using the address on the left.',
+          'Network error contacting the mail endpoint. Please try again or email directly using the link on the left.',
       });
     } finally {
       setSubmitting(false);
@@ -174,13 +183,13 @@ export default function Contact() {
       className="relative px-4 py-24 sm:px-6 lg:px-8 lg:py-32"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-accent">
-          <span>06 / Contact</span>
-          <span className="h-px w-12 bg-accent/40" aria-hidden="true" />
+        <div className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.24em] text-accent">
+          <span>04 / INITIATE CONNECTION</span>
+          <span className="h-px w-14 bg-accent/40" aria-hidden="true" />
         </div>
 
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left column: Direct links & resume */}
+          {/* Left column: Headline, Channels & Resume */}
           <motion.div
             variants={fadeUpVariant}
             initial="hidden"
@@ -190,112 +199,70 @@ export default function Contact() {
           >
             <h2
               id="contact-heading"
-              className="font-display text-3xl font-bold text-ink sm:text-4xl"
+              className="font-display text-4xl font-bold uppercase leading-[0.98] text-ink sm:text-5xl"
             >
-              Let&apos;s Connect
+              HAVE AN IDEA?
+              <span className="mt-1 block text-accent">LET&apos;S BUILD IT.</span>
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-ink-muted">
-              Open to software engineering internships, technical collaborations, and project
-              discussions. Reach out through the form or verified direct channels below.
+
+            <p className="mt-5 text-base leading-relaxed text-ink-muted">
+              Have a project in mind, an interesting opportunity, or simply want to connect? Send me
+              a message.
             </p>
 
             <div className="mt-8 space-y-3.5">
-              {links.email ? (
-                <a
-                  href={`mailto:${links.email}`}
-                  className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-surface p-4 transition-colors hover:border-accent/50"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-void text-accent">
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-                      Email
-                    </span>
-                    <span className="text-sm font-medium text-ink">{links.email}</span>
-                  </div>
-                </a>
-              ) : (
-                <div className="flex items-center gap-3.5 rounded-xl border border-dashed border-white/15 bg-surface/60 p-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-void text-ink-subtle">
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-                      Email
-                    </span>
-                    <span className="font-mono text-xs text-ink-muted">
-                      [Placeholder: Add verified email in src/data/profile.js]
-                    </span>
-                  </div>
+              <a
+                href={`mailto:${links.email}`}
+                className="flex items-center gap-3.5 rounded-2xl border border-border-neon bg-surface p-4 transition-all hover:border-accent hover:shadow-glow"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-void text-accent">
+                  <Mail className="h-4 w-4" aria-hidden="true" />
                 </div>
-              )}
+                <div className="min-w-0">
+                  <span className="block font-mono text-[10px] uppercase tracking-widest text-ink-subtle">
+                    Email
+                  </span>
+                  <span className="block truncate text-sm font-medium text-ink">{links.email}</span>
+                </div>
+              </a>
 
-              {links.github ? (
-                <a
-                  href={links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-surface p-4 transition-colors hover:border-accent/50"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-void text-accent">
-                    <Github className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-                      GitHub
-                    </span>
-                    <span className="text-sm font-medium text-ink">{links.github}</span>
-                  </div>
-                </a>
-              ) : (
-                <div className="flex items-center gap-3.5 rounded-xl border border-dashed border-white/15 bg-surface/60 p-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-void text-ink-subtle">
-                    <Github className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-                      GitHub
-                    </span>
-                    <span className="font-mono text-xs text-ink-muted">
-                      [Placeholder: Add GitHub URL in src/data/profile.js]
-                    </span>
-                  </div>
+              <a
+                href={links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3.5 rounded-2xl border border-border-neon bg-surface p-4 transition-all hover:border-accent hover:shadow-glow"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-void text-accent">
+                  <Github className="h-4 w-4" aria-hidden="true" />
                 </div>
-              )}
+                <div className="min-w-0">
+                  <span className="block font-mono text-[10px] uppercase tracking-widest text-ink-subtle">
+                    GitHub
+                  </span>
+                  <span className="block truncate text-sm font-medium text-ink">
+                    github.com/aravindsakthi13-del
+                  </span>
+                </div>
+              </a>
 
-              {links.linkedin ? (
-                <a
-                  href={links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-surface p-4 transition-colors hover:border-accent/50"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-void text-accent">
-                    <Linkedin className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-                      LinkedIn
-                    </span>
-                    <span className="text-sm font-medium text-ink">{links.linkedin}</span>
-                  </div>
-                </a>
-              ) : (
-                <div className="flex items-center gap-3.5 rounded-xl border border-dashed border-white/15 bg-surface/60 p-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-void text-ink-subtle">
-                    <Linkedin className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle">
-                      LinkedIn
-                    </span>
-                    <span className="font-mono text-xs text-ink-muted">
-                      [Placeholder: Add LinkedIn URL in src/data/profile.js]
-                    </span>
-                  </div>
+              <a
+                href={links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3.5 rounded-2xl border border-border-neon bg-surface p-4 transition-all hover:border-accent hover:shadow-glow"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-void text-accent">
+                  <Linkedin className="h-4 w-4" aria-hidden="true" />
                 </div>
-              )}
+                <div className="min-w-0">
+                  <span className="block font-mono text-[10px] uppercase tracking-widest text-ink-subtle">
+                    LinkedIn
+                  </span>
+                  <span className="block truncate text-sm font-medium text-ink">
+                    in/aravind-sakthi-k-19aa233a3
+                  </span>
+                </div>
+              </a>
             </div>
 
             <div className="mt-6">
@@ -303,7 +270,7 @@ export default function Contact() {
                 as="button"
                 type="button"
                 onClick={handleResumeDownload}
-                className="w-full rounded-xl border border-accent/40 bg-accent/10 px-5 py-3.5 font-display text-sm font-semibold text-accent transition-all hover:bg-accent hover:text-void sm:w-auto"
+                className="w-full rounded-xl border border-border-neon bg-accent/10 px-5 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-accent transition-all hover:bg-accent hover:text-void sm:w-auto"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>Download Resume PDF</span>
@@ -313,9 +280,7 @@ export default function Contact() {
                 <p
                   role="status"
                   aria-live="polite"
-                  className={`mt-3 text-xs ${
-                    resumeStatus.ok ? 'text-accent' : 'text-amber-200'
-                  }`}
+                  className={`mt-3 text-xs ${resumeStatus.ok ? 'text-accent' : 'text-amber-200'}`}
                 >
                   {resumeStatus.message}
                 </p>
@@ -323,7 +288,7 @@ export default function Contact() {
             </div>
           </motion.div>
 
-          {/* Right column: Validated contact form */}
+          {/* Right column: Futuristic Transmission Form */}
           <motion.div
             variants={fadeUpVariant}
             custom={0.1}
@@ -335,64 +300,102 @@ export default function Contact() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-card border border-white/10 bg-surface p-6 shadow-card sm:p-8"
+              className="relative overflow-hidden rounded-card border border-border-neon bg-surface p-6 shadow-card sm:p-8"
             >
+              {/* Animated top neon transmission line */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-70"
+              />
+
               <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-4">
-                <h3 className="font-display text-xl font-semibold text-ink">Send a Message</h3>
-                <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] text-accent">
+                <div className="flex items-center gap-2.5">
+                  <Radio className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-ink">
+                    TRANSMISSION CONSOLE
+                  </h3>
+                </div>
+                <span className="rounded-full border border-border-neon bg-accent/10 px-3 py-0.5 font-mono text-[11px] text-accent">
                   {isEmailJsConfigured ? 'EmailJS Active' : 'Direct Mail Active'}
                 </span>
               </div>
 
               <div className="space-y-5">
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="block font-mono text-xs uppercase tracking-wider text-ink-muted"
-                  >
-                    Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                    placeholder="Your full name"
-                    className="mt-2 w-full rounded-xl border border-white/15 bg-void px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
-                  />
-                  {errors.name && (
-                    <p id="contact-name-error" className="mt-1.5 text-xs text-rose-400">
-                      {errors.name}
-                    </p>
-                  )}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block font-mono text-[11px] uppercase tracking-widest text-ink-muted"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                      placeholder="Your name"
+                      className="mt-2 w-full rounded-xl border border-white/15 bg-void px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
+                    />
+                    {errors.name && (
+                      <p id="contact-name-error" className="mt-1.5 text-xs text-rose-400">
+                        {errors.name}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block font-mono text-[11px] uppercase tracking-widest text-ink-muted"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                      placeholder="you@example.com"
+                      className="mt-2 w-full rounded-xl border border-white/15 bg-void px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
+                    />
+                    {errors.email && (
+                      <p id="contact-email-error" className="mt-1.5 text-xs text-rose-400">
+                        {errors.email}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div>
                   <label
-                    htmlFor="contact-email"
-                    className="block font-mono text-xs uppercase tracking-wider text-ink-muted"
+                    htmlFor="contact-subject"
+                    className="block font-mono text-[11px] uppercase tracking-widest text-ink-muted"
                   >
-                    Email
+                    Subject
                   </label>
                   <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    value={formData.email}
+                    id="contact-subject"
+                    name="subject"
+                    type="text"
+                    value={formData.subject}
                     onChange={handleChange}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                    placeholder="you@example.com"
+                    aria-invalid={Boolean(errors.subject)}
+                    aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                    placeholder="Internship, collaboration, or project inquiry"
                     className="mt-2 w-full rounded-xl border border-white/15 bg-void px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                   />
-                  {errors.email && (
-                    <p id="contact-email-error" className="mt-1.5 text-xs text-rose-400">
-                      {errors.email}
+                  {errors.subject && (
+                    <p id="contact-subject-error" className="mt-1.5 text-xs text-rose-400">
+                      {errors.subject}
                     </p>
                   )}
                 </div>
@@ -400,7 +403,7 @@ export default function Contact() {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block font-mono text-xs uppercase tracking-wider text-ink-muted"
+                    className="block font-mono text-[11px] uppercase tracking-widest text-ink-muted"
                   >
                     Message
                   </label>
@@ -412,7 +415,7 @@ export default function Contact() {
                     onChange={handleChange}
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                    placeholder="Tell me about your team, project, or opportunity..."
+                    placeholder="Tell me what's on your mind..."
                     className="mt-2 w-full resize-y rounded-xl border border-white/15 bg-void px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                   />
                   {errors.message && (
@@ -423,14 +426,13 @@ export default function Contact() {
                 </div>
               </div>
 
-              {/* Honest delivery feedback */}
               {submitStatus && (
                 <div
                   role="status"
                   aria-live="polite"
                   className={`mt-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${
                     submitStatus.ok
-                      ? 'border-accent/40 bg-accent/10 text-accent'
+                      ? 'border-accent/45 bg-accent/10 text-accent'
                       : 'border-rose-400/40 bg-rose-400/10 text-rose-200'
                   }`}
                 >
@@ -448,16 +450,16 @@ export default function Contact() {
                   as="button"
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-accent px-6 py-3.5 font-display text-sm font-semibold text-void shadow-glow transition-all hover:bg-accent-dim disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-accent px-6 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-void shadow-glow transition-all hover:bg-accent-bright disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>{submitting ? 'Sending...' : 'Send Message'}</span>
+                  <span>{submitting ? 'TRANSMITTING...' : 'SEND TRANSMISSION'}</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </MagneticButton>
 
                 {links.email && (
                   <a
                     href={`mailto:${links.email}?subject=${encodeURIComponent(
-                      `Portfolio inquiry from ${formData.name || 'visitor'}`,
+                      formData.subject || `Portfolio inquiry from ${formData.name || 'visitor'}`,
                     )}`}
                     className="font-mono text-xs text-ink-muted underline decoration-white/20 underline-offset-4 transition-colors hover:text-accent"
                   >

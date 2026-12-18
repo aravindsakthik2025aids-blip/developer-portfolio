@@ -1,18 +1,14 @@
-import { useRef } from 'react';
+import { forwardRef, useRef } from 'react';
 import { isFinePointer, prefersReducedMotion } from '../animations/gsapConfig';
 
 /**
  * Interactive button/link wrapper with subtle pointer magnetism on desktop.
  * Preserves a stable outer hit target so click accuracy never shifts away from pointer.
  */
-export default function MagneticButton({
-  as = 'button',
-  children,
-  className = '',
-  innerClassName = '',
-  strength = 0.22,
-  ...props
-}) {
+const MagneticButton = forwardRef(function MagneticButton(
+  { as = 'button', children, className = '', innerClassName = '', strength = 0.22, ...props },
+  ref,
+) {
   const innerRef = useRef(null);
   const Tag = as;
 
@@ -33,6 +29,7 @@ export default function MagneticButton({
 
   return (
     <Tag
+      ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={`inline-flex items-center justify-center ${className}`}
@@ -46,4 +43,6 @@ export default function MagneticButton({
       </span>
     </Tag>
   );
-}
+});
+
+export default MagneticButton;

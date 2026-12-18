@@ -11,7 +11,7 @@ import { featuredProjects } from '../data/projects';
 import ProjectCard from './ProjectCard';
 import ProjectModal from './ProjectModal';
 
-export default function ProjectSlider() {
+export default function Projects() {
   const sectionRef = useRef(null);
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
@@ -22,7 +22,6 @@ export default function ProjectSlider() {
   const [isDesktopPinned, setIsDesktopPinned] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
 
-  // Desktop GSAP ScrollTrigger horizontal showcase + native overflow fallback on mobile/reduced-motion
   useEffect(() => {
     if (!isGsapReady() || !sectionRef.current || !trackRef.current || !viewportRef.current) {
       return undefined;
@@ -39,7 +38,6 @@ export default function ProjectSlider() {
         return Math.max(0, trackRef.current.scrollWidth - viewportRef.current.clientWidth);
       };
 
-      // Heading restrained clip/mask reveal
       gsap.fromTo(
         '.projects-heading-reveal',
         { y: 24, opacity: 0 },
@@ -56,7 +54,6 @@ export default function ProjectSlider() {
         },
       );
 
-      // Sequence entrance of cards as slider approaches
       gsap.fromTo(
         '.project-card',
         { y: 26, opacity: 0 },
@@ -68,24 +65,23 @@ export default function ProjectSlider() {
           ease: MOTION_EASE,
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: 'top 70%',
+            start: 'top 72%',
             once: true,
           },
         },
       );
 
-      // Horizontal scroll-driven translation with clear start and end
       const tween = gsap.to(trackRef.current, {
         x: () => -getScrollDistance(),
         ease: 'none',
         scrollTrigger: {
           trigger: sectionRef.current,
           pin: true,
-          scrub: 0.7,
+          scrub: 0.75,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           start: 'top top',
-          end: () => `+=${Math.max(900, getScrollDistance() * 1.15)}`,
+          end: () => `+=${Math.max(1200, getScrollDistance() * 1.1)}`,
           onUpdate: (self) => {
             const p = self.progress;
             setProgress(p);
@@ -112,12 +108,9 @@ export default function ProjectSlider() {
       }
     });
 
-    return () => {
-      mm.revert();
-    };
+    return () => mm.revert();
   }, []);
 
-  // Track native horizontal overflow scroll on tablet, mobile, or reduced motion
   const handleNativeScroll = useCallback(() => {
     if (isDesktopPinned || !viewportRef.current) return;
     const el = viewportRef.current;
@@ -133,7 +126,6 @@ export default function ProjectSlider() {
     setActiveIndex(Math.min(total - 1, Math.max(0, Math.round(p * (total - 1)))));
   }, [isDesktopPinned]);
 
-  // Navigate to specific slide via Prev/Next or dots
   const goToSlide = useCallback(
     (targetIndex) => {
       const total = featuredProjects.length;
@@ -143,10 +135,14 @@ export default function ProjectSlider() {
       if (isDesktopPinned && scrollTriggerRef.current) {
         const st = scrollTriggerRef.current;
         const targetScrollY = st.start + (st.end - st.start) * ratio;
-        window.scrollTo({
-          top: targetScrollY,
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        });
+        if (window.__lenis && !prefersReducedMotion()) {
+          window.__lenis.scrollTo(targetScrollY, { duration: 0.9 });
+        } else {
+          window.scrollTo({
+            top: targetScrollY,
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+          });
+        }
       } else if (viewportRef.current) {
         const el = viewportRef.current;
         const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
@@ -160,7 +156,7 @@ export default function ProjectSlider() {
     [isDesktopPinned],
   );
 
-  // Desktop mouse drag interaction that preserves text selection and interactive clicks
+  // Desktop mouse drag interaction preserving text selection and interactive clicks
   useEffect(() => {
     if (!isDesktopPinned || !viewportRef.current) return undefined;
 
@@ -171,7 +167,6 @@ export default function ProjectSlider() {
 
     const onMouseDown = (e) => {
       if (e.button !== 0) return;
-      // Do not intercept interactive elements or text nodes so text selection stays natural
       const interactiveOrText = e.target.closest('a, button, p, h3, span, code');
       if (interactiveOrText) return;
 
@@ -187,7 +182,11 @@ export default function ProjectSlider() {
       if (!hasMoved && Math.abs(dx) < 6) return;
       hasMoved = true;
       startX = e.clientX;
-      window.scrollBy({ top: -dx * 1.25, behavior: 'auto' });
+      if (window.__lenis) {
+        window.__lenis.scrollTo(window.scrollY - dx * 1.3, { immediate: true });
+      } else {
+        window.scrollBy({ top: -dx * 1.3, behavior: 'auto' });
+      }
     };
 
     const stopDrag = () => {
@@ -208,13 +207,12 @@ export default function ProjectSlider() {
     };
   }, [isDesktopPinned]);
 
-  // Refresh ScrollTrigger on font load or late image dimension resolution
   useEffect(() => {
-    const onResize = () => {
+    const onLoad = () => {
       if (isGsapReady()) ScrollTrigger.refresh();
     };
-    window.addEventListener('load', onResize);
-    return () => window.removeEventListener('load', onResize);
+    window.addEventListener('load', onLoad);
+    return () => window.removeEventListener('load', onLoad);
   }, []);
 
   const totalSlides = featuredProjects.length;
@@ -225,31 +223,29 @@ export default function ProjectSlider() {
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-heading"
-      className="relative flex min-h-screen flex-col justify-center overflow-x-clip border-y border-white/5 bg-void/90 pb-10 pt-24 lg:pb-12 lg:pt-24"
+      className="relative flex min-h-screen flex-col justify-center overflow-x-clip border-y border-white/5 bg-surface/50 pb-10 pt-24 lg:pb-12"
     >
-      {/* Top header & navigation controls */}
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="projects-heading-reveal mb-3 flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-accent">
-          <span>04 / Featured Projects</span>
-          <span className="h-px w-12 bg-accent/40" aria-hidden="true" />
+        <div className="projects-heading-reveal mb-3 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.24em] text-accent">
+          <span>03 / SELECTED WORK</span>
+          <span className="h-px w-14 bg-accent/40" aria-hidden="true" />
         </div>
 
-        <div className="projects-heading-reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="projects-heading-reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <h2
               id="projects-heading"
-              className="font-display text-3xl font-bold text-ink sm:text-4xl lg:text-5xl"
+              className="font-display text-4xl font-bold uppercase leading-none text-ink sm:text-5xl"
             >
-              Selected Engineering Work
+              FEATURED <span className="text-accent">PROJECTS</span>
             </h2>
-            <p className="mt-3 max-w-xl text-sm text-ink-muted sm:text-base">
+            <p className="mt-2.5 max-w-xl text-sm text-ink-muted sm:text-base">
               {isDesktopPinned
-                ? 'Scroll down, drag the showcase frame, or use the controls to explore each project.'
-                : 'Swipe horizontally or use the controls below to inspect each project.'}
+                ? 'Scroll vertically, drag the showcase, or use arrows to inspect each build.'
+                : 'Swipe horizontally or use the controls below to browse each build.'}
             </p>
           </div>
 
-          {/* Prev / Next + Slide counter */}
           <div className="flex items-center gap-3">
             <span
               className="mr-2 font-mono text-sm text-ink-muted"
@@ -265,7 +261,7 @@ export default function ProjectSlider() {
               onClick={() => goToSlide(activeIndex - 1)}
               disabled={activeIndex === 0}
               aria-label="Previous project"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-surface text-ink transition-all hover:border-accent/50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-35"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-neon bg-void text-ink transition-all hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-35"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -275,7 +271,7 @@ export default function ProjectSlider() {
               onClick={() => goToSlide(activeIndex + 1)}
               disabled={activeIndex === totalSlides - 1}
               aria-label="Next project"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-surface text-ink transition-all hover:border-accent/50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-35"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-neon bg-void text-ink transition-all hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-35"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -283,7 +279,7 @@ export default function ProjectSlider() {
         </div>
       </div>
 
-      {/* Horizontal slider track */}
+      {/* Full-viewport horizontal track */}
       <div
         ref={viewportRef}
         onScroll={handleNativeScroll}
@@ -295,7 +291,7 @@ export default function ProjectSlider() {
       >
         <div
           ref={trackRef}
-          className="flex w-max items-stretch gap-6 px-4 sm:gap-8 sm:px-6 lg:px-[max(2rem,calc((100vw-72rem)/2))] lg:pr-[24vw]"
+          className="flex w-max items-stretch gap-6 px-4 sm:gap-8 sm:px-6 lg:px-[max(2rem,calc((100vw-72rem)/2))] lg:pr-[22vw]"
         >
           {featuredProjects.map((project, index) => (
             <ProjectCard
@@ -308,30 +304,30 @@ export default function ProjectSlider() {
         </div>
       </div>
 
-      {/* Progress indicator & slide dots */}
-      <div className="mx-auto mt-8 flex w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+      {/* Progress bar & tab indicators */}
+      <div className="mx-auto mt-7 flex w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <div
           className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"
           role="progressbar"
-          aria-label="Project slider progress"
+          aria-label="Project showcase scroll progress"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progressPercent}
         >
           <div
-            className="h-full rounded-full bg-accent transition-[width] duration-150 ease-out"
+            className="h-full rounded-full bg-gradient-to-r from-accent to-accent-bright transition-[width] duration-150 ease-out"
             style={{ width: `${Math.max(8, progressPercent)}%` }}
           />
         </div>
 
-        <div className="flex items-center gap-2" role="tablist" aria-label="Jump to project">
+        <div className="flex items-center gap-2" role="tablist" aria-label="Select project">
           {featuredProjects.map((project, idx) => (
             <button
               key={project.id}
               type="button"
               role="tab"
               aria-selected={idx === activeIndex}
-              aria-label={`Show ${project.name}`}
+              aria-label={`View ${project.name}`}
               onClick={() => goToSlide(idx)}
               className={`h-2.5 rounded-full transition-all ${
                 idx === activeIndex ? 'w-8 bg-accent' : 'w-2.5 bg-white/20 hover:bg-white/40'
@@ -341,7 +337,6 @@ export default function ProjectSlider() {
         </div>
       </div>
 
-      {/* Project Detail Modal */}
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </section>
   );

@@ -1,16 +1,21 @@
+import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import Cursor from './components/Cursor';
-import ParticleCanvas from './components/ParticleCanvas';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
+import Preloader from './components/Preloader';
+import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
 import Skills from './components/Skills';
-import ProjectSlider from './components/ProjectSlider';
-import Experience from './components/Experience';
+import Projects from './components/Projects';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 
 export default function App() {
+  const [introReady, setIntroReady] = useState(false);
+
+  useSmoothScroll(true);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-void text-ink">
@@ -18,16 +23,21 @@ export default function App() {
           Skip to main content
         </a>
 
-        <ParticleCanvas />
-        <Cursor />
+        {/* Subtle background film grain texture behind main content */}
+        <div
+          aria-hidden="true"
+          className="grain-overlay pointer-events-none fixed inset-0 z-0 opacity-20"
+        />
+
+        <Preloader onComplete={() => setIntroReady(true)} />
+        <CustomCursor />
         <Navbar />
 
         <main id="main-content" className="relative z-10">
-          <Hero />
+          <Hero ready={introReady} />
           <About />
           <Skills />
-          <ProjectSlider />
-          <Experience />
+          <Projects />
           <Contact />
         </main>
 
